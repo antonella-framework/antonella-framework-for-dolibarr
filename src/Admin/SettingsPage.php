@@ -224,7 +224,7 @@ final class SettingsPage
 			$inputType = in_array($type, ['number', 'password', 'email', 'url'], true) ? $type : 'text';
 			$inputValue = $type === 'password' ? '' : $value;
 			$attributes = ' type="'.$inputType.'" class="flat" name="'.self::attr($constant).'" value="'.self::attr($inputValue).'"';
-			foreach (['min', 'max', 'step', 'maxlength', 'size', 'placeholder'] as $attribute) {
+			foreach (['min', 'max', 'step', 'maxlength', 'size', 'placeholder', 'list'] as $attribute) {
 				if (isset($field[$attribute]) && $field[$attribute] !== '') {
 					$attributes .= ' '.$attribute.'="'.self::attr((string) $field[$attribute]).'"';
 				}
