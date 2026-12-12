@@ -23,6 +23,8 @@ final class ModuleCheckCommand
 		$this->checkRoutes();
 		$this->checkHooks();
 		$this->checkBoxes();
+		$this->checkCronjobs();
+		$this->checkAjaxEndpoints();
 		$this->checkSettings();
 		$this->checkMigrations();
 		$this->checkInstallConfig();
@@ -187,13 +189,128 @@ final class ModuleCheckCommand
 
 	private function checkBoxes(): void
 	{
+		$files = [];
 		foreach ((array) ($this->config['boxes'] ?? []) as $index => $box) {
 			if (!is_array($box) || empty($box['file'])) {
+				$this->error('invalid_box_definition', "boxes[{$index}] must define a file.");
 				continue;
 			}
 			$file = preg_replace('/@.*$/', '', (string) $box['file']);
-			if ($file && !is_file($this->root.'/core/boxes/'.$file)) {
+			if (!$file || str_contains($file, '..') || str_contains($file, '/') || !str_ends_with($file, '.php')) {
+				$this->error('invalid_box_file', "boxes[{$index}] has an unsafe or invalid file name.");
+				continue;
+			}
+			if (isset($files[$file])) {
+				$this->error('duplicate_box_file', "Duplicate box file {$file}.");
+			}
+			$files[$file] = true;
+
+			$path = $this->root.'/core/boxes/'.$file;
+			if (!is_file($path)) {
 				$this->error('missing_box_file', "Box file core/boxes/{$file} is missing.");
+				continue;
+			}
+			$content = (string) file_get_contents($path);
+			if (!str_contains($content, 'extends ModeleBoxes')) {
+				$this->error('invalid_box_class', "Box file core/boxes/{$file} does not define a class extending ModeleBoxes.");
+			}
+			foreach (['loadBox', 'showBox'] as $method) {
+				if (!preg_match('/function\s+'.$method.'\s*\(/', $content)) {
+					$this->error('missing_box_method', "Box file core/boxes/{$file} does not implement {$method}().");
+				}
+			}
+			if (!str_contains($content, 'hasRight(') && ($box['public'] ?? false) !== true) {
+				$this->warning('box_without_permission', "Box file core/boxes/{$file} does not appear to use a module permission; set public=true in config/boxes.php only if this is intentional.");
+			}
+		}
+	}
+
+	private function checkCronjobs(): void
+	{
+		$labels = [];
+		foreach ((array) ($this->config['cronjobs'] ?? []) as $index => $cronjob) {
+			if (!is_array($cronjob)) {
+				$this->error('invalid_cronjob', "cronjobs[{$index}] must be an array.");
+				continue;
+			}
+
+			$label = trim((string) ($cronjob['label'] ?? ''));
+			if ($label === '') {
+				$this->error('missing_cron_label', "cronjobs[{$index}] must define a label.");
+			} elseif (isset($labels[$label])) {
+				$this->error('duplicate_cron_label', "Duplicate cronjob label {$label}; Dolibarr uses label and entity to detect existing jobs.");
+			}
+			$labels[$label] = true;
+
+			$jobtype = (string) ($cronjob['jobtype'] ?? '');
+			if ($jobtype !== 'method') {
+				$this->warning('unsupported_cron_jobtype', "cronjobs[{$index}] uses jobtype '{$jobtype}'; the standard generator creates method jobs.");
+			}
+
+			$classPath = str_replace('\\', '/', (string) ($cronjob['class'] ?? ''));
+			if ($classPath === '' || !str_ends_with($classPath, '.php') || str_contains($classPath, '..')) {
+				$this->error('invalid_cron_class_path', "cronjobs[{$index}] must define a safe PHP class path.");
+			} else {
+				$relative = ltrim($classPath, '/');
+				$prefix = $this->moduleKey().'/';
+				if (str_starts_with($relative, $prefix)) {
+					$moduleRelative = substr($relative, strlen($prefix));
+					if (!is_file($this->root.'/'.$moduleRelative)) {
+						$this->error('missing_cron_class_file', "Cronjob class file {$moduleRelative} is missing.");
+					}
+				}
+			}
+
+			$objectName = trim((string) ($cronjob['objectname'] ?? ''));
+			if ($objectName === '') {
+				$this->error('missing_cron_objectname', "cronjobs[{$index}] must define objectname.");
+			} elseif (!$this->classFileExists($objectName)) {
+				$this->error('missing_cron_object_class', "Cronjob object class {$objectName} was not found in the module autoload path.");
+			}
+
+			$method = (string) ($cronjob['method'] ?? '');
+			if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $method)) {
+				$this->error('invalid_cron_method', "cronjobs[{$index}] has an invalid method name.");
+			} elseif (strtolower($method) === 'executecli') {
+				$this->error('forbidden_cron_method', 'Cronjob method executeCLI is forbidden by Dolibarr.');
+			}
+
+			if ((int) ($cronjob['frequency'] ?? 0) < 0 || (int) ($cronjob['unitfrequency'] ?? 0) <= 0) {
+				$this->error('invalid_cron_frequency', "cronjobs[{$index}] must define a positive unitfrequency and a non-negative frequency.");
+			}
+			if (trim((string) ($cronjob['test'] ?? '')) === '') {
+				$this->warning('cron_without_test', "cronjobs[{$index}] has no enabled-module test; it may remain visible when the module is disabled.");
+			}
+		}
+	}
+
+	private function checkAjaxEndpoints(): void
+	{
+		foreach (glob($this->root.'/ajax/*.php') ?: [] as $file) {
+			$relative = 'ajax/'.basename($file);
+			$content = (string) file_get_contents($file);
+			if (!str_contains($content, 'main.inc.php')) {
+				$this->error('ajax_without_dolibarr_boot', "AJAX endpoint {$relative} does not include main.inc.php.");
+			}
+			if (!str_contains($content, 'AjaxEndpoint::run')) {
+				$this->warning('custom_ajax_endpoint', "AJAX endpoint {$relative} does not use the standard AjaxEndpoint runner; verify authentication, CSRF, permissions and JSON errors manually.");
+				continue;
+			}
+
+			$isPublic = (bool) preg_match("/['\"]public['\"]\\s*=>\\s*true/", $content);
+			$hasPermission = (bool) preg_match("/['\"]permission['\"]\\s*=>/", $content);
+			if (!$isPublic && !$hasPermission) {
+				$this->error('ajax_without_permission', "AJAX endpoint {$relative} has no permission and is not explicitly public.");
+			}
+			if (preg_match("/['\"]methods['\"]\\s*=>\\s*\\[[^\\]]*(POST|PUT|PATCH|DELETE)/i", $content) && preg_match("/['\"]csrf['\"]\\s*=>\\s*false/", $content)) {
+				$this->warning('ajax_csrf_disabled', "AJAX endpoint {$relative} explicitly disables CSRF protection for a mutating method.");
+			}
+			if (preg_match('/AjaxEndpoint::run\\s*\\([^,]+,\\s*([^:\\s]+)::class/', $content, $matches)) {
+				if (!$this->classFileExists($matches[1])) {
+					$this->error('missing_ajax_controller', "AJAX controller {$matches[1]} was not found in the module autoload path.");
+				}
+			} else {
+				$this->warning('unknown_ajax_controller', "Cannot determine the AJAX controller used by {$relative}.");
 			}
 		}
 	}

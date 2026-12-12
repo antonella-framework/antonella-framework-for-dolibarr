@@ -184,6 +184,27 @@ final class LangValidator
 			}
 		}
 
+		foreach ((array) ($config['boxes'] ?? []) as $box) {
+			if (!is_array($box) || empty($box['file'])) {
+				continue;
+			}
+			$file = preg_replace('/@.*$/', '', (string) $box['file']);
+			$path = $repository->moduleRoot().'/core/boxes/'.$file;
+			if (!is_file($path)) {
+				continue;
+			}
+			$content = (string) file_get_contents($path);
+			foreach (['boxlabel', 'msgNoRecords'] as $property) {
+				if (!preg_match('/\$'.$property.'\s*=\s*[\'\"]([^\'\"]+)/', $content, $matches)) {
+					continue;
+				}
+				$key = $matches[1];
+				if ($this->isKeyLike($key) && str_starts_with($key, $class) && !array_key_exists($key, $entries)) {
+					$issues[] = new LangIssue(LangIssue::ERROR, 'missing_box_key', 'Box translation key is missing.', $locale, $domain, $key);
+				}
+			}
+		}
+
 		foreach ((array) ($config['admin']['tabs'] ?? []) as $index => $tab) {
 			if (!is_array($tab) || empty($tab['label'])) {
 				continue;
@@ -271,6 +292,13 @@ final class LangValidator
 
 	private function looksLikeProperNoun(string $value): bool
 	{
-		return trim($value) !== '' && preg_match('/^[A-Z0-9_.\- ]+$/u', $value) === 1 && strlen($value) <= 40;
+		$value = trim($value);
+		if ($value === '' || strlen($value) > 60) {
+			return false;
+		}
+		if (preg_match('/^[A-Z0-9_.\- ]+$/u', $value) === 1 && strlen($value) <= 40) {
+			return true;
+		}
+		return preg_match('/^[A-Z0-9][A-Za-z0-9_.\-]*(?: [A-Z0-9][A-Za-z0-9_.\-]*)*$/u', $value) === 1;
 	}
 }

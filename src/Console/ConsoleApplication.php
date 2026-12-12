@@ -53,6 +53,15 @@ final class ConsoleApplication
 				case 'make:hook':
 					$this->makeClass('hook', $this->positional($args, 0), $options);
 					break;
+				case 'make:box':
+					$this->makeComponent('box', $this->positional($args, 0), $options);
+					break;
+				case 'make:cron':
+					$this->makeComponent('cron', $this->positional($args, 0), $options);
+					break;
+				case 'make:ajax':
+					$this->makeComponent('ajax', $this->positional($args, 0), $options);
+					break;
 				case 'lint':
 					return $this->lint((string) ($options['path'] ?? getcwd()));
 				case 'lang:check':
@@ -107,6 +116,25 @@ final class ConsoleApplication
 		}
 		file_put_contents($file, $content);
 		$this->success("Created {$file}");
+	}
+
+	private function makeComponent(string $type, ?string $name, array $options): void
+	{
+		if (!$name) {
+			throw new RuntimeException("Usage: php antonella make:{$type} Name");
+		}
+		$root = $this->findModuleRoot((string) ($options['path'] ?? getcwd()));
+		$scaffolder = new ModuleScaffolder();
+		$files = match ($type) {
+			'box' => $scaffolder->makeBox($root, $name, $options),
+			'cron' => $scaffolder->makeCron($root, $name, $options),
+			'ajax' => $scaffolder->makeAjax($root, $name, $options),
+			default => throw new RuntimeException("Unsupported component type {$type}"),
+		};
+		$this->success("Created {$type} {$name}:");
+		foreach ($files as $file) {
+			print "  - {$file}\n";
+		}
 	}
 
 	private function classStub(string $type, string $namespace, string $class): string
