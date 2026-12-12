@@ -50,7 +50,7 @@ Tipos soportados:
 - `email`
 - `url`
 
-El componente añade token CSRF, valida el formato de las constantes, aplica validaciones por tipo y guarda los valores como constantes Dolibarr. Los campos `password` no reimprimen el secreto guardado; si se envían vacíos y ya existe un valor, conservan el valor actual. Los textos `title`, `label`, `help` y las etiquetas de opciones `select` pueden ser claves de traducción. `lang:check` valida las claves declaradas en la configuración.
+El componente añade token CSRF, valida el formato de las constantes, aplica validaciones por tipo y guarda los valores como constantes Dolibarr. Los campos `password` no reimprimen el secreto guardado; si se envían vacíos y ya existe un valor, conservan el valor actual. Los campos de texto admiten `uppercase => true` y atributos HTML habituales como `maxlength`, `size`, `placeholder` o `list`. Los textos `title`, `label`, `help` y las etiquetas de opciones `select` pueden ser claves de traducción. `lang:check` valida las claves declaradas en la configuración.
 
 Las constantes iniciales pueden declararse en `config/install.php`:
 

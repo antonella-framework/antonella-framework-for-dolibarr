@@ -122,6 +122,9 @@ final class SettingsPage
 		$type = self::fieldType($field);
 		$required = (bool) ($field['required'] ?? false);
 		$raw = $type === 'yesno' ? (self::postInt($constant) ? '1' : '0') : trim(self::post($constant));
+		if ($type !== 'yesno' && (bool) ($field['uppercase'] ?? false)) {
+			$raw = function_exists('mb_strtoupper') ? mb_strtoupper($raw, 'UTF-8') : strtoupper($raw);
+		}
 		if ($type === 'password' && !$required && $raw === '' && self::constantValue($constant) !== '') {
 			return [true, null, null];
 		}
