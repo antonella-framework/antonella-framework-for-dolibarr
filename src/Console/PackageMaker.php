@@ -378,7 +378,7 @@ Deny from all
 			return $output;
 		}
 
-		return $moduleRoot.'/module_'.$key.'_'.$version.'.zip';
+		return $moduleRoot.'/module_'.$key.'-'.$version.'.zip';
 	}
 
 	private function copyDirectory(string $source, string $target, array $excludedPaths = [], string $pathPrefix = ''): void

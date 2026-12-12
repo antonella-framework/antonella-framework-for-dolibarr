@@ -15,3 +15,4 @@
 - Los métodos distintos de GET/HEAD/OPTIONS validan token CSRF por defecto; usa `'csrf' => false` solo cuando sea imprescindible. Para GET sensibles se puede usar `'csrf' => true`.
 - Las redirecciones externas están bloqueadas por defecto en `Response::redirect()`; requieren opt-in explícito.
 - Los repositorios `path` de Composer deben usar `symlink=false`; no introducir symlinks/junctions en vendor ni en paquetes.
+- Los paquetes runtime deben llamarse `module_<clave>-<version>.zip` (con guion antes de la versión), por ejemplo `module_chfestivos-1.0.4.zip`, para cumplir las reglas de subida de Dolibarr.
