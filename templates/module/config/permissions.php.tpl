@@ -1,7 +1,7 @@
 <?php
 
 return [
-	['object' => 'example', 'action' => 'read', 'label' => 'Read example objects'],
-	['object' => 'example', 'action' => 'write', 'label' => 'Create and update example objects'],
-	['object' => 'example', 'action' => 'delete', 'label' => 'Delete example objects'],
+	['object' => 'example', 'action' => 'read', 'label' => '__MODULECLASS__ExampleRead'],
+	['object' => 'example', 'action' => 'write', 'label' => '__MODULECLASS__ExampleWrite'],
+	['object' => 'example', 'action' => 'delete', 'label' => '__MODULECLASS__ExampleDelete'],
 ];

@@ -8,9 +8,9 @@
 			<?= \Antonella\Dolibarr\Security\Security::tokenField() ?>
 			<input type="hidden" name="route" value="/example">
 			<table class="noborder centpercent">
-				<tr class="liste_titre"><td colspan="2"><?= antonella_e($langs->trans('ExampleForm')) ?></td></tr>
+				<tr class="liste_titre"><td colspan="2"><?= antonella_e($langs->trans('__MODULECLASS__ExampleForm')) ?></td></tr>
 				<tr class="oddeven">
-					<td><label for="example_message"><?= antonella_e($langs->trans('Message')) ?></label></td>
+					<td><label for="example_message"><?= antonella_e($langs->trans('__MODULECLASS__Message')) ?></label></td>
 					<td><input type="text" id="example_message" name="example_message" value="" maxlength="255"></td>
 				</tr>
 			</table>

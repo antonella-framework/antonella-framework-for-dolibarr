@@ -6,6 +6,7 @@
 - Lint de un módulo generado: `php antonella lint --path=<ruta-del-modulo>`
 - Regenerar proxy de hooks: `php antonella build --path=<ruta-del-modulo>`
 - Crear paquete runtime: `php antonella makeup --path=<ruta-del-modulo>`
+- Comprobación de idiomas de un módulo: `php antonella lang:check --path=<ruta-del-modulo>` (opcional `--locale=xx_YY`).
 - Smoke test de seguridad actual: `php build/security-test/smoke.php` (los artefactos de `build/` son temporales e ignorados)
 
 ## Convenciones importantes
@@ -16,3 +17,5 @@
 - Las redirecciones externas están bloqueadas por defecto en `Response::redirect()`; requieren opt-in explícito.
 - Los repositorios `path` de Composer deben usar `symlink=false`; no introducir symlinks/junctions en vendor ni en paquetes.
 - Los paquetes runtime deben llamarse `module_<clave>-<version>.zip` (con guion antes de la versión), por ejemplo `module_chfestivos-1.0.4.zip`, para cumplir las reglas de subida de Dolibarr.
+- Las claves de traducción específicas del módulo deben prefijarse con la clase del módulo (`ChfestivosTitle`) o, para constantes de configuración, con la clave en mayúsculas (`CHFESTIVOS_COUNTRY`). No definir claves genéricas como `Message`, `Home` o `Save` porque colisionan con el core por la regla first-loaded-wins de Dolibarr.
+- `Application::boot()` carga automáticamente los dominios configurados en `langfiles`/`lang.domains`; los entrypoints que usan la app no deben duplicar `loadLangs()` salvo necesidad específica. Boxes, AJAX o cronjobs que no usen la app sí deben cargar el dominio manualmente.

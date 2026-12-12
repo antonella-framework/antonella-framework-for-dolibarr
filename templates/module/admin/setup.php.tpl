@@ -27,7 +27,6 @@ if (!$user->admin) {
 }
 
 $app = Application::boot(dirname(__DIR__));
-$langs->loadLangs(['__MODULEKEY__@__MODULEKEY__']);
 
 llxHeader('', $langs->trans('__MODULECLASS__Setup'));
 

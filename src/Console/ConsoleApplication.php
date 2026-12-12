@@ -55,6 +55,9 @@ final class ConsoleApplication
 					break;
 				case 'lint':
 					return $this->lint((string) ($options['path'] ?? getcwd()));
+				case 'lang:check':
+					$root = $this->findModuleRoot((string) ($options['path'] ?? getcwd()));
+					return (new LangCheckCommand())->run($root, $options);
 				case 'help':
 				default:
 					$this->help();

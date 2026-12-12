@@ -3,7 +3,7 @@
 return [
 	[
 		'type' => 'top',
-		'title' => '__MODULECLASS__',
+		'title' => 'Module__MODULECLASS__Name',
 		'mainmenu' => '__MODULEKEY__',
 		'route' => '/',
 		'permission' => '1',
@@ -11,7 +11,7 @@ return [
 	],
 	[
 		'type' => 'left',
-		'title' => 'Home',
+		'title' => '__MODULECLASS__Home',
 		'mainmenu' => '__MODULEKEY__',
 		'leftmenu' => '__MODULEKEY___home',
 		'route' => '/',

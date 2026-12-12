@@ -31,7 +31,6 @@ if (!isModEnabled('__MODULEKEY__')) {
 }
 
 $app = Application::boot(__DIR__);
-$langs->loadLangs(['__MODULEKEY__@__MODULEKEY__']);
 
 if (empty($app->config('features.external', false)) && is_object($user) && !empty($user->socid)) {
 	accessforbidden('External users are not allowed');

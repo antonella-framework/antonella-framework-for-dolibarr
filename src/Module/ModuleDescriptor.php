@@ -3,6 +3,7 @@
 namespace Antonella\Dolibarr\Module;
 
 use Antonella\Dolibarr\Application;
+use Antonella\Dolibarr\I18n\LanguageConfig;
 
 abstract class ModuleDescriptor extends \DolibarrModules
 {
@@ -69,7 +70,7 @@ abstract class ModuleDescriptor extends \DolibarrModules
 		$this->depends = (array) ($config['depends'] ?? []);
 		$this->requiredby = (array) ($config['requiredby'] ?? []);
 		$this->conflictwith = (array) ($config['conflictwith'] ?? []);
-		$this->langfiles = array_values((array) ($config['langfiles'] ?? [$module.'@'.$module]));
+		$this->langfiles = LanguageConfig::domains($config, $module);
 		$this->phpmin = (array) ($config['phpmin'] ?? [8, 0]);
 		$this->need_dolibarr_version = (array) ($config['need_dolibarr_version'] ?? [18, 0]);
 		$this->need_javascript_ajax = (int) ($config['need_javascript_ajax'] ?? 0);

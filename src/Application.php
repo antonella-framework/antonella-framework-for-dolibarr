@@ -4,6 +4,7 @@ namespace Antonella\Dolibarr;
 
 use Antonella\Dolibarr\Config\ConfigLoader;
 use Antonella\Dolibarr\Container\Container;
+use Antonella\Dolibarr\I18n\LanguageLoader;
 
 final class Application
 {
@@ -20,6 +21,7 @@ final class Application
 		$this->module = (string) ($config['key'] ?? basename($root));
 		$this->container = new Container($this);
 		$this->registerServices();
+		LanguageLoader::load($this);
 	}
 
 	private function registerServices(): void

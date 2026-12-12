@@ -11,5 +11,6 @@ return [
 	'version' => '0.1.0',
 	'picto' => 'generic',
 	'phpmin' => [8, 0],
+	'langfiles' => ['__MODULEKEY__@__MODULEKEY__'],
 	'need_dolibarr_version' => [18, 0],
 ];
