@@ -1,0 +1,7 @@
+Module__MODULECLASS__Name=__MODULECLASS__
+Module__MODULECLASS__Desc=__MODULECLASS__ module built with Antonella Framework
+__MODULECLASS__Area=__MODULECLASS__ area
+__MODULECLASS__Setup=__MODULECLASS__ setup
+__MODULECLASS__Welcome=Your Dolibarr module is running with Antonella Framework.
+ExampleForm=Example form
+Message=Message

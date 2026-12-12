@@ -1,0 +1,40 @@
+{
+    "name": "cehojac/antonella-framework-for-dolibarr",
+    "description": "A lightweight MVC framework for building fast and maintainable Dolibarr modules.",
+    "type": "library",
+    "license": "MIT",
+    "version": "0.1.0",
+    "keywords": [
+        "dolibarr",
+        "framework",
+        "mvc",
+        "php",
+        "erp"
+    ],
+    "authors": [
+        {
+            "name": "Carlos Herrera",
+            "email": "hi@carlos-herrera.com",
+            "homepage": "https://carlos-herrera.com",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": ">=8.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Antonella\\Dolibarr\\": "src/"
+        },
+        "files": [
+            "src/Support/helpers.php"
+        ]
+    },
+    "bin": [
+        "antonella"
+    ],
+    "scripts": {
+        "lint": "php antonella lint",
+        "test": "php antonella lint"
+    }
+}

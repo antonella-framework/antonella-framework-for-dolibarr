@@ -1,0 +1,21 @@
+#!/usr/bin/env php
+<?php
+
+$autoload = __DIR__.'/vendor/autoload.php';
+if (is_file($autoload)) {
+	require $autoload;
+} else {
+	spl_autoload_register(function ($class) {
+		$prefix = 'Antonella'.chr(92).'Dolibarr'.chr(92);
+		if (strncmp($class, $prefix, strlen($prefix)) !== 0) {
+			return;
+		}
+		$file = __DIR__.'/src/'.str_replace(chr(92), '/', substr($class, strlen($prefix))).'.php';
+		if (is_file($file)) {
+			require $file;
+		}
+	});
+	require_once __DIR__.'/src/Support/helpers.php';
+}
+
+exit((new Antonella\Dolibarr\Console\ConsoleApplication(__DIR__))->run($argv));
