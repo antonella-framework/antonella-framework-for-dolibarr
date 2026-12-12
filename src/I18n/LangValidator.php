@@ -211,6 +211,31 @@ final class LangValidator
 			}
 		}
 
+		$settingsKeys = [];
+		foreach ((array) ($config['settings']['sections'] ?? []) as $section) {
+			if (!is_array($section)) {
+				continue;
+			}
+			$settingsKeys[] = (string) ($section['title'] ?? '');
+			foreach ((array) ($section['fields'] ?? []) as $field) {
+				if (!is_array($field)) {
+					continue;
+				}
+				$settingsKeys[] = (string) ($field['label'] ?? '');
+				$settingsKeys[] = (string) ($field['help'] ?? '');
+				foreach ((array) ($field['options'] ?? []) as $optionLabel) {
+					$settingsKeys[] = (string) $optionLabel;
+				}
+			}
+		}
+		$constantPrefix = strtoupper($repository->moduleKey()).'_';
+		foreach (array_unique(array_filter($settingsKeys)) as $key) {
+			$isModuleKey = str_starts_with($key, $class) || str_starts_with($key, $constantPrefix);
+			if ($this->isKeyLike($key) && $isModuleKey && !array_key_exists($key, $entries)) {
+				$issues[] = new LangIssue(LangIssue::ERROR, 'missing_settings_key', 'Settings translation key is missing.', $locale, $domain, $key);
+			}
+		}
+
 		return $issues;
 	}
 

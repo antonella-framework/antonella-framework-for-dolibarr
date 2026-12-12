@@ -4,6 +4,7 @@
 		<h3><?= antonella_e($moduleName) ?></h3>
 		<p><?= antonella_e($langs->trans('__MODULECLASS__Welcome')) ?></p>
 
+		<?php if ($enabled): ?>
 		<form method="post" action="<?= antonella_attr($actionUrl) ?>">
 			<?= \Antonella\Dolibarr\Security\Security::tokenField() ?>
 			<input type="hidden" name="route" value="/example">
@@ -17,5 +18,8 @@
 			<br>
 			<button type="submit" class="button"><?= antonella_e($langs->trans('Save')) ?></button>
 		</form>
+		<?php else: ?>
+		<p class="opacitymedium"><?= antonella_e($langs->trans('__MODULECLASS__FeatureDisabled')) ?></p>
+		<?php endif; ?>
 	</div>
 </div>

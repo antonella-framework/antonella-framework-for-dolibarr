@@ -23,6 +23,7 @@ require_once $autoload;
 require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
 
 use Antonella\Dolibarr\Admin\AdminTabs;
+use Antonella\Dolibarr\Admin\SettingsPage;
 use Antonella\Dolibarr\Application;
 
 if (!$user->admin) {
@@ -31,6 +32,7 @@ if (!$user->admin) {
 
 $app = Application::boot(dirname(__DIR__));
 $langs->loadLangs(['admin']);
+SettingsPage::handle($app);
 
 $title = $langs->trans('__MODULECLASS__Setup');
 llxHeader('', $title, '', '', 0, 0, '', '', '', 'mod-__MODULEKEY__ page-admin');
@@ -40,12 +42,7 @@ print load_fiche_titre($title, $linkback, 'title_setup');
 print dol_get_fiche_head(AdminTabs::prepare($app), 'settings', $langs->trans('Module__NUMBER__Name'), -1, $app->config('picto', 'generic'));
 
 print '<div class="fichecenter">';
-print '<table class="noborder centpercent">';
-print '<tr class="liste_titre"><td>'.dolPrintHTML($langs->trans('Parameter')).'</td><td>'.dolPrintHTML($langs->trans('Value')).'</td></tr>';
-print '<tr class="oddeven"><td>Module</td><td>'.dolPrintHTML($app->module()).'</td></tr>';
-print '<tr class="oddeven"><td>Version</td><td>'.dolPrintHTML($app->config('version', '')).'</td></tr>';
-print '<tr class="oddeven"><td>Framework</td><td>Antonella Framework for Dolibarr</td></tr>';
-print '</table>';
+print SettingsPage::render($app);
 print '</div>';
 
 print dol_get_fiche_end();

@@ -7,6 +7,7 @@
 - Regenerar proxy de hooks: `php antonella build --path=<ruta-del-modulo>`
 - Crear paquete runtime: `php antonella makeup --path=<ruta-del-modulo>`
 - Comprobación de idiomas de un módulo: `php antonella lang:check --path=<ruta-del-modulo>` (opcional `--locale=xx_YY`).
+- Auditoría general de un módulo: `php antonella module:check --path=<ruta-del-modulo>`.
 - Smoke test de seguridad actual: `php build/security-test/smoke.php` (los artefactos de `build/` son temporales e ignorados)
 
 ## Convenciones importantes
@@ -20,3 +21,7 @@
 - Las claves de traducción específicas del módulo deben prefijarse con la clase del módulo (`ChfestivosTitle`) o, para constantes de configuración, con la clave en mayúsculas (`CHFESTIVOS_COUNTRY`). No definir claves genéricas como `Message`, `Home` o `Save` porque colisionan con el core por la regla first-loaded-wins de Dolibarr.
 - `Application::boot()` carga automáticamente los dominios configurados en `langfiles`/`lang.domains`; los entrypoints que usan la app no deben duplicar `loadLangs()` salvo necesidad específica. Boxes, AJAX o cronjobs que no usen la app sí deben cargar el dominio manualmente.
 - Los módulos generados incluyen una página estándar `admin/about.php` renderizada por `Antonella\Dolibarr\Admin\AboutPage`. Personaliza autor, enlaces, funcionalidades y soporte en `config/about.php`; las pestañas de administración se configuran en `config/admin.php`.
+- La página `admin/setup.php` de módulos nuevos es declarativa: edita `config/settings.php` y deja que `Antonella\Dolibarr\Admin\SettingsPage` gestione CSRF, validación y guardado de constantes.
+- Las migraciones se declaran en `config/migrations.php` y deben implementar `Antonella\Dolibarr\Migration\MigrationInterface`; los IDs aplicados se guardan en `<MODULO>_MIGRATIONS`. Hazlas idempotentes y usa IDs de versión o IDs numerados estables.
+- `config/install.php` puede definir constantes iniciales en `constants`; solo se crean si no existen. `config/uninstall.php` no las elimina salvo que `remove_constants` sea `true`.
+- La documentación de estas convenciones está en `docs/module-standardization.md`.

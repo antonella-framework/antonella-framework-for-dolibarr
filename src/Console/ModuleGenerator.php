@@ -44,6 +44,7 @@ final class ModuleGenerator
 		$vendor = strtolower((string) (explode(chr(92), $namespace)[0] ?? 'vendor'));
 		$replacements = [
 			'__MODULEKEY__' => $moduleKey,
+			'__MODULEKEY_UPPER__' => strtoupper($moduleKey),
 			'__MODULECLASS__' => $moduleClass,
 			'__ACTIONSCLASS__' => 'Actions'.ucfirst($moduleKey),
 			'__NAMESPACE__' => $namespace,

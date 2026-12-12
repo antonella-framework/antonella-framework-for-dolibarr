@@ -4,6 +4,7 @@ namespace Antonella\Dolibarr\Module;
 
 use Antonella\Dolibarr\Application;
 use Antonella\Dolibarr\I18n\LanguageConfig;
+use Antonella\Dolibarr\Migration\MigrationRunner;
 
 abstract class ModuleDescriptor extends \DolibarrModules
 {
@@ -224,14 +225,21 @@ abstract class ModuleDescriptor extends \DolibarrModules
 		}
 
 		$sql = (array) ($this->moduleConfig['install']['sql'] ?? []);
+		$result = $this->_init($sql, $options);
+		if ($result <= 0) {
+			return $result;
+		}
+
 		try {
+			$this->applyInstallConstants();
+			MigrationRunner::runPending($this->db, $this->app);
 			$this->runLifecycleHandler('install');
 		} catch (\Throwable $exception) {
-			$this->error = 'The module install handler failed: '.$exception->getMessage();
+			$this->error = 'The module post-install process failed: '.$exception->getMessage();
 			$this->errors[] = $this->error;
 			return -1;
 		}
-		return $this->_init($sql, $options);
+		return $result;
 	}
 
 	public function remove($options = '')
@@ -244,7 +252,72 @@ abstract class ModuleDescriptor extends \DolibarrModules
 			$this->errors[] = $this->error;
 			return -1;
 		}
-		return $this->_remove($sql, $options);
+		$result = $this->_remove($sql, $options);
+		if ($result > 0) {
+			$this->removeConfiguredConstants();
+		}
+		return $result;
+	}
+
+	private function applyInstallConstants(): void
+	{
+		global $conf;
+		$entity = is_object($conf) ? (int) ($conf->entity ?? 1) : 1;
+		foreach ($this->constantDefinitions((array) ($this->moduleConfig['install']['constants'] ?? [])) as $constant => $value) {
+			if ($this->constantExists($constant)) {
+				continue;
+			}
+			if (function_exists('dolibarr_set_const')) {
+				dolibarr_set_const($this->db, $constant, $value, 'chaine', 0, '', $entity);
+			} elseif (is_object($conf)) {
+				if (!isset($conf->global) || !is_object($conf->global)) {
+					$conf->global = new \stdClass();
+				}
+				$conf->global->{$constant} = $value;
+			}
+		}
+	}
+
+	private function removeConfiguredConstants(): void
+	{
+		global $conf;
+		$entity = is_object($conf) ? (int) ($conf->entity ?? 1) : 1;
+		$uninstall = (array) ($this->moduleConfig['uninstall'] ?? []);
+		$constants = array_keys($this->constantDefinitions((array) ($uninstall['constants'] ?? [])));
+		$shouldRemove = (bool) ($uninstall['remove_constants'] ?? false);
+		if (!$shouldRemove) {
+			return;
+		}
+		if (!$constants) {
+			$constants = array_keys($this->constantDefinitions((array) ($this->moduleConfig['install']['constants'] ?? [])));
+		}
+
+		foreach ($constants as $constant) {
+			if (function_exists('dolibarr_del_const')) {
+				dolibarr_del_const($this->db, $constant, $entity);
+			} elseif (is_object($conf) && isset($conf->global->{$constant})) {
+				unset($conf->global->{$constant});
+			}
+		}
+	}
+
+	private function constantDefinitions(array $definitions): array
+	{
+		$constants = [];
+		foreach ($definitions as $key => $value) {
+			$constant = is_int($key) ? (string) $value : (string) $key;
+			$value = is_int($key) ? '1' : (string) $value;
+			if (preg_match('/^[A-Z][A-Z0-9_]*$/', $constant)) {
+				$constants[$constant] = $value;
+			}
+		}
+		return $constants;
+	}
+
+	private function constantExists(string $constant): bool
+	{
+		global $conf;
+		return is_object($conf) && isset($conf->global) && isset($conf->global->{$constant});
 	}
 
 	private function runLifecycleHandler(string $type): void

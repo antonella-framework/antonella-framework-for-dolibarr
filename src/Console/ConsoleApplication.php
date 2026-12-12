@@ -58,6 +58,9 @@ final class ConsoleApplication
 				case 'lang:check':
 					$root = $this->findModuleRoot((string) ($options['path'] ?? getcwd()));
 					return (new LangCheckCommand())->run($root, $options);
+				case 'module:check':
+					$root = $this->findModuleRoot((string) ($options['path'] ?? getcwd()));
+					return (new ModuleCheckCommand())->run($root, $options);
 				case 'help':
 				default:
 					$this->help();
@@ -213,6 +216,7 @@ final class ConsoleApplication
 		print "  makeup [--path=.] [--output=dist/module.zip]\n";
 		print "  lint [--path=.]\n";
 		print "  lang:check [--path=.] [--locale=en_US]\n";
+		print "  module:check [--path=.]\n";
 	}
 
 	private function success(string $message): void
