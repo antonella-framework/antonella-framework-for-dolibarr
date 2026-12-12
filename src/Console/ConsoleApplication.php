@@ -24,7 +24,7 @@ final class ConsoleApplication
 				case 'make:module':
 					$name = $this->positional($args, 0);
 					if (!$name) {
-						throw new RuntimeException('Usage: php antonella make:module ModuleName [--key=canonicalmodulekey] [--namespace=Vendor\Module] [--number=500000] [--target=.] [--framework-path=..]');
+						throw new RuntimeException('Usage: php antonella make:module ModuleName [--key=canonicalmodulekey] [--namespace=Vendor\Module] [--number=500000] [--target=.] [--framework-path=..] [--author=Name]');
 					}
 					(new ModuleGenerator($this->root))->generate($name, $options);
 					break;
@@ -203,7 +203,7 @@ final class ConsoleApplication
 	{
 		print "Antonella Framework for Dolibarr\n\n";
 		print "Commands:\n";
-		print "  make:module ModuleName [--key=canonicalmodulekey] [--namespace=Vendor\Module] [--number=500000] [--target=.] [--framework-path=..]\n";
+		print "  make:module ModuleName [--key=canonicalmodulekey] [--namespace=Vendor\Module] [--number=500000] [--target=.] [--framework-path=..] [--author=Name]\n";
 		print "  build [--path=.]\n";
 		print "  make:controller Name [--force]\n";
 		print "  make:model Name [--force]\n";
@@ -212,6 +212,7 @@ final class ConsoleApplication
 		print "  make:hook Name [--force]\n";
 		print "  makeup [--path=.] [--output=dist/module.zip]\n";
 		print "  lint [--path=.]\n";
+		print "  lang:check [--path=.] [--locale=en_US]\n";
 	}
 
 	private function success(string $message): void

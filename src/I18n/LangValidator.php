@@ -184,6 +184,33 @@ final class LangValidator
 			}
 		}
 
+		foreach ((array) ($config['admin']['tabs'] ?? []) as $index => $tab) {
+			if (!is_array($tab) || empty($tab['label'])) {
+				continue;
+			}
+			$label = (string) $tab['label'];
+			if ($this->isKeyLike($label) && str_starts_with($label, $class) && !array_key_exists($label, $entries)) {
+				$issues[] = new LangIssue(LangIssue::ERROR, 'missing_admin_tab_key', 'Admin tab translation key is missing: admin.tabs['.$index.'].label', $locale, $domain, $label);
+			}
+		}
+
+		$about = (array) ($config['about'] ?? []);
+		$aboutAuthor = (array) ($about['author'] ?? []);
+		$aboutSupport = (array) ($about['support'] ?? []);
+		$aboutKeys = [
+			(string) ($about['features'] ?? ''),
+			(string) ($about['elements'] ?? ''),
+			(string) ($aboutAuthor['role'] ?? ''),
+			(string) ($aboutSupport['title'] ?? ''),
+			(string) ($aboutSupport['text'] ?? ''),
+			(string) ($aboutSupport['button'] ?? ''),
+		];
+		foreach (array_unique(array_filter($aboutKeys)) as $key) {
+			if ($this->isKeyLike($key) && str_starts_with($key, $class) && !array_key_exists($key, $entries)) {
+				$issues[] = new LangIssue(LangIssue::ERROR, 'missing_about_key', 'About page translation key is missing.', $locale, $domain, $key);
+			}
+		}
+
 		return $issues;
 	}
 
