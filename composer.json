@@ -1,5 +1,5 @@
 {
-    "name": "cehojac/antonella-framework-for-dolibarr",
+    "name": "antonella-framework/dolibarr",
     "description": "A lightweight MVC framework for building fast and maintainable Dolibarr modules.",
     "type": "library",
     "license": "MIT",

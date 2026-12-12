@@ -134,7 +134,7 @@ final class PackageMaker
 			}
 
 			$repositoryPath = $this->absoluteRepositoryPath($moduleRoot, (string) $repository['url']);
-			if ($this->packageNameAtPath($repositoryPath) === 'cehojac/antonella-framework-for-dolibarr') {
+			if ($this->packageNameAtPath($repositoryPath) === 'antonella-framework/dolibarr') {
 				$antonellaSource ??= $this->copyAntonellaFrameworkSource($repositoryPath, $stage);
 				$repositoryPath = $antonellaSource;
 			}
@@ -159,7 +159,7 @@ final class PackageMaker
 					}
 					if (!empty($package['dist']['url'])) {
 						$packagePath = $this->absoluteRepositoryPath($moduleRoot, (string) $package['dist']['url']);
-						if (($package['name'] ?? '') === 'cehojac/antonella-framework-for-dolibarr') {
+						if (($package['name'] ?? '') === 'antonella-framework/dolibarr') {
 							$antonellaSource ??= $this->copyAntonellaFrameworkSource($packagePath, $stage);
 							$packagePath = $antonellaSource;
 						}
@@ -312,7 +312,7 @@ Deny from all
 
 	private function pruneAntonellaFrameworkPackage(string $vendor): void
 	{
-		$framework = $vendor.'/cehojac/antonella-framework-for-dolibarr';
+		$framework = $vendor.'/antonella-framework/dolibarr';
 		if (!is_dir($framework)) {
 			return;
 		}

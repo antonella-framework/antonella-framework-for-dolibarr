@@ -5,7 +5,7 @@
     "license": "MIT",
     "require": {
         "php": ">=8.0",
-        "cehojac/antonella-framework-for-dolibarr": "^0.1"
+        "antonella-framework/dolibarr": "^0.1"
     },
     "autoload": {
         "psr-4": {
