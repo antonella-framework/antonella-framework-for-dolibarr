@@ -39,9 +39,9 @@ if (!function_exists('antonella_textarea')) {
 	 */
 	function antonella_textarea(mixed $value): string
 	{
-		if (function_exists('dolPrintHTMLFortextArea')) {
-			return dolPrintHTMLFortextArea((string) $value);
-		}
+		// NOT dolPrintHTMLFortextArea: that one is for editing HTML *source* and
+		// converts newlines to literal <br> text. Plain-text content (notes,
+		// templates) needs newlines to survive verbatim — htmlspecialchars only.
 		return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 	}
 }
