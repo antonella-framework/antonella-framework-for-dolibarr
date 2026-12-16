@@ -28,3 +28,20 @@ if (!function_exists('antonella_attr')) {
 		return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 	}
 }
+
+
+if (!function_exists('antonella_textarea')) {
+	/**
+	 * Escape for raw-text contexts (<textarea>, <script> data blocks where
+	 * newlines must survive verbatim). antonella_e() is for DISPLAY — Dolibarr's
+	 * dolPrintHTML converts newlines to <br>, which corrupts textarea content
+	 * on round-trip. Uses dolPrintHTMLFortextArea when available.
+	 */
+	function antonella_textarea(mixed $value): string
+	{
+		if (function_exists('dolPrintHTMLFortextArea')) {
+			return dolPrintHTMLFortextArea((string) $value);
+		}
+		return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+	}
+}
