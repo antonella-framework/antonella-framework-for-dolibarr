@@ -184,9 +184,35 @@ abstract class ModuleDescriptor extends \DolibarrModules
 			$menu['perms'] = $menu['perms'] ?? '1';
 			$menu['target'] = $menu['target'] ?? '';
 			$menu['user'] = $menu['user'] ?? 2;
+			if (!isset($menu['prefix'])) {
+				$menu['prefix'] = $type === 'top' ? $this->menuIconPrefix() : '';
+			}
 			$menus[] = $menu;
 		}
 		return $menus;
+	}
+
+	/**
+	 * Icon prefix for the top menu entry, derived from the module picto.
+	 * FontAwesome pictos pass through as a class string; module image pictos
+	 * (name@module resolving to img/object_name.png) render as an <img> tag —
+	 * both shapes are understood by the eldy and chmodern menu handlers.
+	 */
+	private function menuIconPrefix(): string
+	{
+		$picto = trim((string) $this->picto);
+		if ($picto === '' || $picto === 'generic') {
+			return '';
+		}
+		if (preg_match('/^(fas?\s+)?fa-[a-z0-9-]+$/i', $picto)) {
+			return strpos($picto, ' ') === false ? 'fas '.$picto : $picto;
+		}
+		if (strpos($picto, '@') !== false && function_exists('img_picto')) {
+			[$name, $module] = explode('@', $picto, 2);
+			$file = strpos($name, '.') !== false ? $name : 'object_'.$name.'.png';
+			return (string) img_picto('', $file.'@'.$module, 'class="paddingright pictofixedwidth"');
+		}
+		return '';
 	}
 
 	private function menuRouteUrl(string $route): string
