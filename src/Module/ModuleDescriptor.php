@@ -200,7 +200,12 @@ abstract class ModuleDescriptor extends \DolibarrModules
 
 		$module = $this->app->module();
 
-		return '/'.$module.'/'.$module.'index.php?route='.$encodedRoute;
+		// Menus render as DOL_URL_ROOT + url with no further resolution, so the
+		// entry must carry the real /custom/… path — same logic as Application::url().
+		$path = '/'.$module.'/'.$module.'index.php';
+		$base = function_exists('dol_buildpath') ? dol_buildpath($path, 1) : $path;
+
+		return $base.'?route='.$encodedRoute;
 	}
 
 	public function init($options = '')
